@@ -23,6 +23,7 @@ model Contact {
   name String
   email String @unique
   phone String @unique
+  photo String?
   createdAt DateTime @default(now())
   
   category_id Int

@@ -1,4 +1,5 @@
 import { type Request, type Response } from "express";
+import {unlink} from "node:fs/promises";
 
 import { type IdLocals } from "../validators/index.ts";
 import { type GetContactsQuery } from "./../validators/contactsValidator.ts";
@@ -6,6 +7,8 @@ import { type GetContactsQuery } from "./../validators/contactsValidator.ts";
 import { prisma } from "../prisma.ts";
 
 import { type CreateContactBody } from "./../validators/contactsValidator.ts";
+
+import cloudinary from "../utils/cloudinary.ts";
 
 export const getContacts = async (req: Request, res: Response<unknown, {query: GetContactsQuery}>) => {
   const { id: user_id } = req.user!;
@@ -68,10 +71,19 @@ export const addContact = async (
   req: Request<{}, unknown, CreateContactBody>,
   res: Response,
 ) => {
+  let photo = null;
+  if(req.file) {
+    const {secure_url} = await cloudinary.uploader.upload(req.file.path, {
+      folder: "photos"
+    });
+    photo = secure_url;
+    await unlink(req.file.path);
+  }
   const { id: user_id } = req.user!;
   const newContact = await prisma.contact.create({
     data: {
       ...req.body,
+      photo,
       user_id,
     },
   });
