@@ -1,0 +1,36 @@
+{
+  "name": "kolo-lesson-11",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build --webpack",
+    "start": "next start -p 3001",
+    "type-check": "next typegen && tsc --noEmit",
+    "test": "tsx --test tests/api.test.ts tests/lesson.test.ts",
+    "test:lesson": "tsx --test tests/lesson.test.ts",
+    "test:backend": "tsx tests/backend-smoke.mts",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "socket.io-client": "4.8.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/react-test-renderer": "^19.1.0",
+    "react-test-renderer": "19.3.1",
+    "socket.io": "4.8.4",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  }
+}
