@@ -34,21 +34,3 @@ export type ContactsResponse = {
     limit: number;
   };
 };
-export type RoomId = "general" | "frontend" | "backend";
-export type ChatMessage = {
-  id: string;
-  authorId?: number;
-  author: string;
-  text: string;
-  timestamp: number;
-  roomId?: RoomId;
-};
-export interface ClientToServerEvents {
-  "chat:send": (payload: { text: string; roomId?: RoomId }) => void;
-  "chat:join": (roomId: RoomId) => void;
-  "chat:leave": (roomId: RoomId) => void;
-}
-export interface ServerToClientEvents {
-  "chat:message": (message: ChatMessage) => void;
-  "chat:error": (message: string) => void;
-}
