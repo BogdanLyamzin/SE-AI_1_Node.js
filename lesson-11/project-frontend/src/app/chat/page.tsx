@@ -1,26 +1,90 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MessageCircle, Send } from "lucide-react";
+import { io, type Socket } from "socket.io-client";
+
 import { AppShell } from "@/components/app-shell";
 
-export default function ChatPage() {
-  const [text, setText] = useState("");
+import { getTokens } from "@/lib/tokens";
+import { useAuth } from "@/components/auth-provider";
 
-  // TODO: підключення Socket.IO
+type ChatMessage = {
+  id: string;
+  authorId: number;
+  author: string;
+  text: string;
+  timestamp: number;
+};
+
+interface ClientToServerEvents {
+  "chat:send": (data: { text: string }) => void;
+}
+
+interface ServerToClientEvents {
+  "chat:message": (message: ChatMessage) => void;
+}
+
+function ChatConnection() {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [text, setText] = useState("");
+  const socketRef = useRef<
+    Socket<ServerToClientEvents, ClientToServerEvents> | null
+  >(null);
+
+  const { user } = useAuth();
+
+  useEffect(() => {
+    const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
+      "http://localhost:3000",
+      {
+        autoConnect: false,
+        auth: {
+          token: getTokens()?.accessToken,
+        },
+      },
+    );
+
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      console.log("Connected:", socket.id);
+    });
+
+    socket.on("disconnect", () => {
+      console.log("Disconnected");
+    });
+
+    socket.on("connect_error", (error) => {
+      console.log("Connection error:", error.message);
+    });
+
+    socket.on("chat:message", (message) => {
+      setMessages((prevMessages) => [...prevMessages, message]);
+    });
+
+    socket.connect();
+
+    return () => {
+      socket.disconnect();
+      socketRef.current = null;
+    };
+  }, []);
 
   function sendMessage(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!text.trim()) return;
 
-    // TODO: надсилання повідомлення через Socket.IO
+    socketRef.current?.emit("chat:send", {
+      text,
+    });
 
     setText("");
   }
 
   return (
-    <AppShell>
+    <>
       <div className="page-heading">
         <div>
           <span className="eyebrow">ПРОСТІР ДЛЯ РОЗМОВ</span>
@@ -42,7 +106,24 @@ export default function ChatPage() {
             </div>
           </header>
           <div className="chat-scroll" role="log" aria-label="Повідомлення">
-            {/* TODO: список повідомлень */}
+            <ul className="chat-messages">
+              {messages.map((message) => {
+                const isOwn = message.authorId === user?.id;
+
+                return (
+                  <li
+                    key={message.id}
+                    className={`chat-message ${isOwn ? "chat-message-own" : ""}`}
+                  >
+                    <strong>{isOwn ? "Ви" : message.author}</strong>
+                    <p>{message.text}</p>
+                    <time>
+                      {new Date(message.timestamp).toLocaleTimeString()}
+                    </time>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
           <form className="chat-composer" onSubmit={sendMessage}>
             <label className="sr-only" htmlFor="message">
@@ -72,6 +153,14 @@ export default function ChatPage() {
           </footer>
         </div>
       </section>
+    </>
+  );
+}
+
+export default function ChatPage() {
+  return (
+    <AppShell>
+      <ChatConnection />
     </AppShell>
   );
 }

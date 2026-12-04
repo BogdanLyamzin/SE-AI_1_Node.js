@@ -24,8 +24,9 @@ test(
     const output = await mkdtemp(path.resolve(".test-output/lesson-manual-"));
     await writeFile(
       path.join(output, "shell-stub.cjs"),
-      "exports.AppShell = ({children}) => children;",
+      "let ready = true; exports.setReady = value => { ready = value; }; exports.AppShell = ({children}) => ready ? children : null;",
     );
+    const shell = require(path.join(output, "shell-stub.cjs"));
 
     // The working draft contains only the React form, even inside comments.
     assert.doesNotMatch(
@@ -160,6 +161,7 @@ test(
             let first!: ReactTestRenderer;
             let second: ReactTestRenderer | undefined;
             try {
+              shell.setReady(false);
               await act(async () => {
                 first = create(
                   React.createElement(
@@ -169,6 +171,42 @@ test(
                   ),
                 );
               });
+              await act(async () => {
+                await new Promise((resolve) => setTimeout(resolve, 100));
+              });
+              assert.equal(
+                first.root.findAll(
+                  (node) =>
+                    typeof node.type === "function" &&
+                    node.type.name === "ChatConnection",
+                ).length,
+                0,
+                "ChatConnection is not mounted while AppShell restores authorization",
+              );
+              assert.equal(
+                connectionCount,
+                connectionsBefore,
+                "no socket before authorization is restored",
+              );
+              shell.setReady(true);
+              await act(async () => {
+                first.update(
+                  React.createElement(
+                    React.StrictMode,
+                    null,
+                    React.createElement(ChatPage),
+                  ),
+                );
+              });
+              assert.equal(
+                first.root.findAll(
+                  (node) =>
+                    typeof node.type === "function" &&
+                    node.type.name === "ChatConnection",
+                ).length,
+                1,
+                "ChatConnection mounts after AppShell renders its children",
+              );
               assert.equal(
                 first.root.findAllByProps({ className: "chat-composer" })
                   .length,
@@ -305,6 +343,7 @@ test(
                   "server observed disconnect",
                 );
               mode = "echo";
+              shell.setReady(true);
               assert.equal(
                 await readFile(chatPath, "utf8"),
                 original,

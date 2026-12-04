@@ -18,7 +18,7 @@ export const getContacts = async (req: Request, res: Response<unknown, {query: G
     where: {
       user_id,
       name: {
-        contains: search,
+        contains: search ?? "",
         mode: "insensitive"
       }
     },
@@ -34,7 +34,7 @@ export const getContacts = async (req: Request, res: Response<unknown, {query: G
     where: {
       user_id,
        name: {
-        contains: search,
+        contains: search ?? "",
         mode: "insensitive"
       }
     }

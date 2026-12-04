@@ -68,7 +68,7 @@ export function lessonSource(original: string, step: number) {
   if (step >= 7) {
     source = replaceOnce(
       source,
-      "export default function ChatPage()",
+      "function ChatConnection()",
       [
         "type ChatMessage = {",
         "  id: string;",
@@ -77,7 +77,7 @@ export function lessonSource(original: string, step: number) {
         "  timestamp: number;",
         "};",
         "",
-        "export default function ChatPage()",
+        "function ChatConnection()",
       ].join("\n"),
     );
     source = replaceOnce(

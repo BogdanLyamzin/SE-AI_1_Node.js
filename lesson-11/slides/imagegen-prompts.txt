@@ -1,0 +1,63 @@
+Generator: built-in ImageGen
+
+SLIDE 7
+Use case: scientific-educational.
+Asset type: Ukrainian lecture slide, landscape 16:9, high-resolution PNG.
+Primary request: Regenerate the provided slide 7 as a complete replacement matching the existing lesson's polished illustrated style, but change the topic to the actual Socket.IO shared chat implementation.
+Input image: the existing 7.png is a style/composition reference ONLY. Preserve its warm white background, very dark navy bold rounded sans serif typography, mint/teal and warm yellow cards, glossy friendly 3D browser/server/message illustrations, rounded cards, subtle shadows and small teal/yellow accent strokes. Recompose freely for accurate readable content. No contact management, no REST/CRUD flow, no database-change notification, no rooms, no saved chat history.
+Exact Ukrainian text and layout:
+Top title: "Як працює спільний чат?"
+Subtitle: "Клієнт надсилає текст, сервер передає повідомлення всім"
+
+Main diagram on the left two-thirds: a browser window for Anna labeled "Клієнт Anna", a central navy server stack labeled "Socket.IO сервер", a second browser for Max labeled "Клієнт Max". Both browser windows depict the same two short chat bubbles without extra tiny text. Draw a clear teal arrow from Anna to the server labeled exactly "chat:send" and a small code label '{ text: "Привіт!" }'. Draw two clearly distinguishable gold arrows FROM the server, one back to Anna and another to Max; EACH labeled exactly "chat:message". Label the branching send centrally with the single code expression 'io.emit("chat:message", message)'. The arrows must unambiguously show that Anna AND Max receive the message; Anna is not excluded. Use a short label under this diagram: "Усі підключені клієнти, включно з автором".
+
+Right third: three vertically stacked rounded feature cards with illustrated lock, user and chat icons:
+Card 1 title "JWT-аутентифікація"; body "Access Token перевіряється під час підключення."
+Card 2 title "Автор із бази даних"; body "Сервер бере id і username із socket.data.user."
+Card 3 title "Оновлення React"; body "Клієнт додає повідомлення до стану messages."
+
+Wide mint footer with exact sentence: "chat:send → сервер → chat:message → усі учасники"
+Make every label large and legible, with generous internal padding. Preserve Ukrainian spelling, Latin code identifiers and punctuation verbatim. No watermarks or extra invented text.
+
+SLIDE 8
+Use case: scientific-educational.
+Asset type: Ukrainian lecture slide, landscape 16:9, high-resolution PNG.
+Primary request: Regenerate the provided slide 8 as a complete replacement matching this lesson's polished illustrated style. Explain exactly the TWO shared-chat Socket.IO custom events and the message payload used by the actual code.
+Input image: existing 8.png is a style/composition reference ONLY. Preserve warm white background, very dark navy rounded bold sans serif typography, mint/teal and warm yellow accents, friendly glossy 3D browser/server/chat illustrations, subtle shadows and rounded spacious cards. Recompose freely. Never depict contact events, contact lists, CRUD, REST calls, polling refetch, rooms, chat:error, saved chat history, or features absent from the implementation.
+
+Exact Ukrainian text:
+Title: "Які події використовуємо в чаті?"
+Subtitle: "Дві події: текст на сервер і повідомлення учасникам"
+
+Upper body: two equally balanced large rounded cards side by side, with a large mint event-name capsule for the left and pale yellow for the right.
+LEFT card:
+event heading "chat:send"
+direction "Клієнт → сервер"
+body "Клієнт надсилає лише текст."
+a clearly readable monospace code box with EXACT code on three lines:
+{
+  text: "Привіт!"
+}
+small glossy illustrated browser with send icon, with enough space reserved for readable text.
+RIGHT card:
+event heading "chat:message"
+direction "Сервер → усі клієнти"
+body "Сервер додає автора, ID і час."
+a spacious clearly readable monospace code box, accurate syntax, exactly:
+{
+  id: "uuid",
+  authorId: 1,
+  author: "Anna",
+  text: "Привіт!",
+  timestamp: 1796300000000
+}
+small glossy server/chat icon. Code line breaks and all five field names must be preserved; no types or additional fields.
+
+Lower body wide rounded process panel with heading "Що робить клієнт після події?"
+Three large linked visual steps, left to right with small gold arrows:
+"Отримує chat:message" → "Додає до messages" → "Показує повідомлення"
+Below this, a short readable line: "message.authorId === user?.id — визначає власне повідомлення"
+
+Footer mint capsule: "Сервер визначає автора → React оновлює чат"
+All text large enough for a lecture projection; prefer spacious layout and text accuracy over extra decorations. Ukrainian spelling and code identifiers verbatim, no watermarks, no extra invented text.
+
